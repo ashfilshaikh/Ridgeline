@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}iframe{width:100%;height:100vh;border:0;display:block}</style><iframe sandbox="allow-scripts"></iframe>
+<script>
+addEventListener("message",e=>{
+ if(e.source!==parent || e.origin!==location.origin)return;
+ const files=e.data,doc=new DOMParser().parseFromString(files['index.html'],'text/html')
+ const key=k=>k.split(/[?#]/)[0].replace(/^\.?\//,'')
+ for(let l of doc.querySelectorAll('link[rel="stylesheet"][href]')){
+   let s=document.createElement('style');s.textContent=files[key(l.getAttribute('href'))]||'';l.replaceWith(s)
+ }
+ for(let l of doc.querySelectorAll('script[src]')){
+   let k=key(l.getAttribute('src'));l.removeAttribute('src');l.textContent=(files[k]||'').replace(/<\/script/gi,'<\\/script');doc.body.append(l)
+ }
+ let polyfill='<script>try{void localStorage.length}catch(e){let data=new Map;Object.defineProperty(window,"localStorage",{value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k),clear:()=>data.clear()}})}<\/script>'
+ document.querySelector('iframe').srcdoc='<!doctype html>'+polyfill+doc.documentElement.outerHTML
+})
+</script>
